@@ -1,0 +1,128 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { useState } from "react";
+
+export default function Navbar() {
+    const [open, setOpen] = useState(false);
+
+    const navLinks = [
+        { href: "/", label: "Home" },
+        { href: "/about", label: "About" },
+        { href: "/menu", label: "Menu" },
+        { href: "/contact", label: "Contact" },
+    ];
+
+    return (
+        <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur">
+            <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+                {/* === Left: Logo === */}
+                <Link href="/" className="flex items-center gap-3">
+                    <div className="relative h-10 w-32 md:h-12 md:w-40">
+                        <Image
+                            src="/images/Robs-Pizza-Logo-2025.png"
+                            alt="Rob's Pizza logo"
+                            fill
+                            className="object-contain"
+                            priority
+                        />
+                    </div>
+                    <span className="hidden text-lg font-semibold text-[var(--foreground)] sm:inline">
+            Rob&apos;s Pizza
+          </span>
+                </Link>
+
+                {/* === Desktop Links === */}
+                <div className="hidden items-center gap-6 text-sm font-medium md:flex">
+                    {navLinks.map((link) => (
+                        <Link
+                            key={link.href}
+                            href={link.href}
+                            className="text-[var(--muted)] hover:text-[var(--foreground)] transition"
+                        >
+                            {link.label}
+                        </Link>
+                    ))}
+                    <Link
+                        href="/order"
+                        className="inline-block rounded-lg border px-5 py-3 font-semibold"
+                    >
+                        Order Now
+                    </Link>
+                </div>
+
+                {/* === Mobile Hamburger Button === */}
+                <button
+                    onClick={() => setOpen(!open)}
+                    className={`md:hidden p-3 rounded-full bg-[var(--orange)] text-[var(--background)] hover:bg-[var(--orange-hover)] transition-colors transition-transform z-[60] ${
+                        open ? "rotate-90" : ""
+                    }`}
+                    aria-label={open ? "Close menu" : "Open menu"}
+                >
+                    {open ? (
+                        /* Close (X) icon */
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M6 18L18 6M6 6l12 12"
+                            />
+                        </svg>
+                    ) : (
+                        /* Hamburger (3 lines) icon */
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M4 6h16M4 12h16M4 18h16"
+                            />
+                        </svg>
+                    )}
+                </button>
+            </nav>
+
+            {/* === Mobile Menu (Dropdown) === */}
+            {open && (
+                <div className="border-t border-[var(--border)] bg-[var(--surface)] md:hidden">
+                    <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 text-sm font-medium">
+                        {navLinks.map((link) => (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                onClick={() => setOpen(false)}
+                                className="py-1 text-[var(--muted)] hover:text-[var(--foreground)] transition"
+                            >
+                                {link.label}
+                            </Link>
+                        ))}
+                        <Link
+                            href="/order"
+                            onClick={() => setOpen(false)}
+                            className="mt-3 inline-flex  items-center justify-center
+                            rounded-full border
+                            px-6 py-3 text-lg font-bold uppercase tracking-wide
+                             transition w-full text-center"
+                        >
+                            Order Now
+                        </Link>
+                    </div>
+                </div>
+            )}
+        </header>
+    );
+}
