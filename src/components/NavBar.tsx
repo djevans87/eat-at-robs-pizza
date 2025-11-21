@@ -10,96 +10,114 @@ export default function Navbar() {
     const navLinks = [
         { href: "/", label: "Home" },
         { href: "/about", label: "About" },
-        { href: "/menu", label: "Menu" },
-        { href: "/contact", label: "Contact" },
+        { href: "/#menu-grid", label: "Menu" },
+        { href: "/location", label: "Location" },
     ];
 
     return (
-        <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur">
-            <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-                {/* === Left: Logo === */}
-                <Link href="/" className="flex items-center gap-3">
-                    <div className="relative h-10 w-32 md:h-12 md:w-40">
-                        <Image
-                            src="/images/Robs-Pizza-Logo-2025.png"
-                            alt="Rob's Pizza logo"
-                            fill
-                            className="object-contain"
-                            priority
-                        />
-                    </div>
-                    <span className="hidden text-lg font-semibold text-[var(--foreground)] sm:inline">
+        <header className="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur overflow-visible">
+            {/* === Big Logo that can overflow === */}
+            <Link
+                href="/"
+                className="absolute left-0 top-[50%] -translate-y-1 sm:left-4 z-50"
+            >
+                <div className="relative h-[200px] w-[200px] sm:h-[160px] sm:w-[160px] lg:h-[200px] lg:w-[200px]">
+                    <Image
+                        src="/images/Robs-Pizza-Logo-2025.png"
+                        alt="Rob's Pizza logo"
+                        fill
+                        className="object-contain"
+                        priority
+                    />
+                </div>
+            </Link>
+
+            {/* === Main Nav === */}
+            <nav className="flex w-full items-center justify-between px-6 py-3">
+                {/* Spacer for the logo’s width so text stays centered */}
+                <div className="w-[180px] sm:w-[200px] lg:w-[220px]" />
+
+                {/* Centered title and phone */}
+                <div className="flex flex-col items-center leading-tight">
+          <span className="text-lg font-bold text-[var(--foreground)]">
             Rob&apos;s Pizza
           </span>
-                </Link>
-
-                {/* === Desktop Links === */}
-                <div className="hidden items-center gap-6 text-sm font-medium md:flex">
-                    {navLinks.map((link) => (
-                        <Link
-                            key={link.href}
-                            href={link.href}
-                            className="text-[var(--muted)] hover:text-[var(--foreground)] transition"
-                        >
-                            {link.label}
-                        </Link>
-                    ))}
                     <Link
                         href="/order"
-                        className="inline-block rounded-lg border px-5 py-3 font-semibold"
+                        className="text-[var(--orange)] text-sm font-semibold"
                     >
-                        Order Now
+                        (517) 851-8402
                     </Link>
                 </div>
 
-                {/* === Mobile Hamburger Button === */}
-                <button
-                    onClick={() => setOpen(!open)}
-                    className={`md:hidden p-3 rounded-full bg-[var(--orange)] text-[var(--background)] hover:bg-[var(--orange-hover)] transition-colors transition-transform z-[60] ${
-                        open ? "rotate-90" : ""
-                    }`}
-                    aria-label={open ? "Close menu" : "Open menu"}
-                >
-                    {open ? (
-                        /* Close (X) icon */
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
+                {/* === Right side links === */}
+                <div className="flex items-center gap-4">
+                    {/* Desktop nav links */}
+                    <div className="hidden items-center gap-6 text-sm font-medium md:flex">
+                        {navLinks.map((link) => (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                className="text-[var(--muted)] hover:text-[var(--foreground)] transition"
+                            >
+                                {link.label}
+                            </Link>
+                        ))}
+                        <Link
+                            href="/order"
+                            className="inline-block rounded-lg border px-5 py-3 font-semibold"
                         >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M6 18L18 6M6 6l12 12"
-                            />
-                        </svg>
-                    ) : (
-                        /* Hamburger (3 lines) icon */
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                        >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M4 6h16M4 12h16M4 18h16"
-                            />
-                        </svg>
-                    )}
-                </button>
+                            Order Now
+                        </Link>
+                    </div>
+
+                    {/* Mobile hamburger button */}
+                    <button
+                        onClick={() => setOpen(!open)}
+                        className={`md:hidden p-3 rounded-full bg-[var(--orange)] text-[var(--background)] hover:bg-[var(--orange-hover)] transition-colors transition-transform ${
+                            open ? "rotate-90" : ""
+                        }`}
+                        aria-label={open ? "Close menu" : "Open menu"}
+                    >
+                        {open ? (
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M6 18L18 6M6 6l12 12"
+                                />
+                            </svg>
+                        ) : (
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M4 6h16M4 12h16M4 18h16"
+                                />
+                            </svg>
+                        )}
+                    </button>
+                </div>
             </nav>
 
-            {/* === Mobile Menu (Dropdown) === */}
+            {/* === Mobile dropdown === */}
             {open && (
                 <div className="border-t border-[var(--border)] bg-[var(--surface)] md:hidden">
-                    <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 text-sm font-medium">
+                    <div className="flex flex-col gap-2 px-6 py-3 text-sm font-medium">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.href}
@@ -113,10 +131,7 @@ export default function Navbar() {
                         <Link
                             href="/order"
                             onClick={() => setOpen(false)}
-                            className="mt-3 inline-flex  items-center justify-center
-                            rounded-full border
-                            px-6 py-3 text-lg font-bold uppercase tracking-wide
-                             transition w-full text-center"
+                            className="mt-3 inline-flex items-center justify-center rounded-full border px-6 py-3 text-lg font-bold uppercase tracking-wide w-full text-center"
                         >
                             Order Now
                         </Link>
