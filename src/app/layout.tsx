@@ -1,3 +1,4 @@
+import {CartProvider} from "@/context/CartContext";
 
 
 export const metadata = {
@@ -14,9 +15,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     return (
         <html lang="en">
         <body className="min-h-screen flex flex-col">
+       <CartProvider>
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+       </CartProvider>
         </body>
         </html>
     );
