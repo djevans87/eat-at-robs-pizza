@@ -76,13 +76,31 @@ export default function MenuPage() {
                 const items = grouped[key] ?? [];
                 if (!items.length) return null;
 
+// Determine image per category
+                let imageSrc: string | undefined;
+                let imageAlt: string | undefined;
+
+                if (key === "Bread") {
+                    imageSrc = "/images/hero-pizza-2.jpg";
+                    imageAlt = "Bread & sides";
+                }
+                if (key === "Subs") {
+                    imageSrc = "/images/menu-subs.png";
+                    imageAlt = "Subs";
+                }
+                if (key === "Add-ons") {
+                    imageSrc = "/images/menu-addons.png"; // adjust to your actual file
+                    imageAlt = "Add-ons & drinks";
+                }
+
                 return (
-                    <section key={id} id={id} className="scroll-mt-28">
-                        <h2 className="text-2xl font-bold text-[var(--foreground)] mb-3 border-b border-[var(--border)] pb-1">
-                            {title}
-                        </h2>
-                        <MenuSectionList items={items} />
-                    </section>
+                    <MenuSectionList
+                        key={id}
+                        title={title}        // ← the header label
+                        items={items}
+                        imageSrc={imageSrc}  // ← only shown when closed
+                        imageAlt={imageAlt}
+                    />
                 );
             })}
         </section>
