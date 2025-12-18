@@ -15,8 +15,8 @@ export default function Navbar() {
     const navLinks = [
         { href: "/", label: "Home" },
         { href: "/about", label: "About" },
-        { href: "/#menu-grid", label: "Menu" },
         { href: "/contact", label: "Contact" },
+        { href: "/#menu-grid", label: "Menu" }
     ];
 
     return (
