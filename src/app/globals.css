@@ -10,19 +10,19 @@
 */
 
 :root {
-  /* Tell the browser we're explicitly dark-themed (optional but nice for scrollbars, form controls, etc.) */
+  /* Force dark UI */
   color-scheme: dark;
 
   /* Core theme colors */
-  --background: #0d0d0d;   /* page background */
-  --foreground: #ffffff;   /* main text color */
-  --muted: #cccccc;        /* subtext, secondary info */
+  --background: #0d0d0d;
+  --foreground: #ffffff;
+  --muted: #cccccc;
 
   /* Brand accents */
   --orange: #ff6b00;
   --orange-hover: #ffa04c;
 
-  /* Light surfaces (cards, nav, sections) */
+  /* Surfaces */
   --surface: #1a1a1a;
   --surface-light: #ffffff;
 
@@ -41,36 +41,80 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* ⛔️ NO prefers-color-scheme media queries here.
-   This ensures the theme never flips based on OS settings. */
+/* ===============================
+   GLOBAL PAGE + BRICK BACKGROUND
+   =============================== */
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html {
+  min-height: 100%;
+  background-color: #000;
+  background-image: url("/images/brick.jpeg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
 }
 
-/* === Typography === */
+/* Body sits above the brick */
+body {
+  position: relative;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  background: transparent;
+}
+
+/* Black overlay (90% opacity) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.9); /* ✅ 90% black */
+  z-index: -1;
+}
+
+
+/* Prevent layout gaps between sections */
+main,
+section,
+header,
+footer {
+  margin: 0;
+}
+
+
+/* ===============================
+   TYPOGRAPHY
+   =============================== */
+
 h1, h2, h3, h4, h5, h6 {
   color: var(--foreground);
 }
+
 p, li, small {
   color: var(--muted);
 }
 
-/* === Links === */
+/* ===============================
+   LINKS
+   =============================== */
+
 a {
   color: var(--orange);
   transition: color 0.2s ease;
 }
+
 a:hover {
   color: var(--orange-hover);
 }
 
-/* === Buttons === */
+/* ===============================
+   BUTTONS
+   =============================== */
+
 button {
   background-color: var(--orange);
-  color: var(--background); /* dark text against orange */
+  color: var(--background);
   font-weight: 600;
   border-radius: 0.5rem;
   padding: 0.5rem 1rem;
@@ -78,11 +122,13 @@ button {
   cursor: pointer;
   transition: background 0.2s ease, transform 0.1s ease;
 }
+
 button:hover {
   background-color: var(--orange-hover);
   transform: translateY(-1px);
 }
-/* Override global button styles for the navbar toggle */
+
+/* Navbar toggle override */
 button.nav-toggle {
   background-color: transparent;
   color: var(--foreground);
@@ -95,24 +141,47 @@ button.nav-toggle {
 
 button.nav-toggle:hover {
   background-color: rgba(255, 255, 255, 0.06);
-  transform: none; /* no lift, feels more like an icon */
+  transform: none;
 }
 
+/* ===============================
+   NAVBAR & FOOTER
+   =============================== */
 
-/* === Navbar & Footer === */
 header {
-  background-color: var(--surface);
+  background-color: rgba(26, 26, 26, 0.95); /* blends with brick */
   color: var(--foreground);
   border-bottom: 10px solid var(--border);
 }
 
 footer {
-  background-color: var(--surface);
+  background-color: rgba(26, 26, 26, 0.95);
   color: var(--muted);
   border-top: 10px solid var(--border);
 }
 
-/* === Utility classes === */
+/* ===============================
+   IMAGE FIXES (IMPORTANT)
+   =============================== */
+
+/* Ensure images never get cropped unexpectedly */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Utility for full-photo display */
+.image-natural {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* ===============================
+   UTILITIES
+   =============================== */
+
 .surface-light {
   background-color: var(--surface-light);
   color: var(--background);
