@@ -16,7 +16,7 @@ export default function Navbar() {
         { href: "/", label: "Home" },
         { href: "/about", label: "About" },
         { href: "/#menu-grid", label: "Menu" },
-        { href: "/location", label: "Location" },
+        { href: "/contact", label: "Contact" },
     ];
 
     return (
