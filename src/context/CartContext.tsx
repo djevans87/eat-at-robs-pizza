@@ -9,43 +9,44 @@ import {
     type ReactNode,
 } from "react";
 import type { MenuItem } from "@/lib/menu";
-import type {
-    CartLine,
-    CartState,
-    CartContextValue,
-} from "@/lib/cart-types";
+import type { CartLine, CartState, CartContextValue } from "@/lib/cart-types";
 
 const STORAGE_KEY = "robspizza-cart";
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
-export function CartProvider({ children }: { children: ReactNode }) {
-    const [lines, setLines] = useState<CartLine[]>([]);
+function loadInitialCartLines(): CartLine[] {
+    // ✅ must guard because Next.js can render on server too
+    if (typeof window === "undefined") return [];
 
-    // --- Load from localStorage on first mount ---
-    useEffect(() => {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                const parsed: CartState = JSON.parse(saved);
-                setLines(parsed.lines);
-            }
-        } catch (err) {
-            console.error("Failed to load cart:", err);
-        }
-    }, []);
+    try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (!saved) return [];
+        const parsed = JSON.parse(saved) as CartState;
+
+        // basic shape safety
+        if (!parsed || !Array.isArray(parsed.lines)) return [];
+        return parsed.lines;
+    } catch (err) {
+        console.error("Failed to load cart:", err);
+        return [];
+    }
+}
+
+export function CartProvider({ children }: { children: ReactNode }) {
+    // ✅ load once, no setState-in-effect needed
+    const [lines, setLines] = useState<CartLine[]>(loadInitialCartLines);
 
     // --- Save to localStorage whenever cart changes ---
     useEffect(() => {
         try {
             const state: CartState = { lines };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
             console.error("Failed to save cart:", err);
         }
     }, [lines]);
 
-    // --- Add item ---
     const addItem = (item: MenuItem, quantity: number = 1) => {
         setLines((prev) => {
             const existing = prev.find((line) => line.id === item.id);
@@ -76,12 +77,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     const setQuantity = (id: string, quantity: number) => {
         setLines((prev) => {
-            if (quantity <= 0) {
-                return prev.filter((line) => line.id !== id);
-            }
-            return prev.map((line) =>
-                line.id === id ? { ...line, quantity } : line
-            );
+            if (quantity <= 0) return prev.filter((line) => line.id !== id);
+            return prev.map((line) => (line.id === id ? { ...line, quantity } : line));
         });
     };
 
@@ -95,17 +92,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         clear,
     };
 
-    return (
-        <CartContext.Provider value={value}>
-            {children}
-        </CartContext.Provider>
-    );
+    return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
 export function useCart() {
     const ctx = useContext(CartContext);
-    if (!ctx) {
-        throw new Error("useCart must be used within a CartProvider");
-    }
+    if (!ctx) throw new Error("useCart must be used within a CartProvider");
     return ctx;
 }

@@ -151,13 +151,13 @@ button.nav-toggle:hover {
 header {
   background-color: rgba(26, 26, 26, 0.95); /* blends with brick */
   color: var(--foreground);
-  border-bottom: 10px solid var(--border);
+  border-bottom: 2px solid var(--border);
 }
 
 footer {
   background-color: rgba(26, 26, 26, 0.95);
   color: var(--muted);
-  border-top: 10px solid var(--border);
+  border-top: 1px solid var(--border);
 }
 
 /* ===============================

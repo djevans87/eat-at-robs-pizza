@@ -116,7 +116,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
                                 Clear Cart
                             </button>
                             <a
-                                href="/order"
+                                href="/payment"
                                 onClick={onClose}
                                 className="flex-1 inline-flex items-center justify-center rounded-full border px-4 py-2 text-sm font-bold uppercase tracking-wide"
                             >
