@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {useEffect, useRef, useState} from "react";
 
 type Props = {
+    amountCents: number;
     lines: Array<{ id: string; quantity: number }>;
     tipCents: number;
     customer: { name: string; phone: string; email?: string };
@@ -63,7 +64,6 @@ type PaymentsApiResponse =
     | { payment: { id: string } }
     | { error: string };
 
-// ✅ no any; safely parse JSON or return error
 async function safeJson(res: Response): Promise<PaymentsApiResponse> {
     const text = await res.text();
 
@@ -76,7 +76,7 @@ async function safeJson(res: Response): Promise<PaymentsApiResponse> {
             "error" in parsed &&
             typeof (parsed as { error: unknown }).error === "string"
         ) {
-            return { error: (parsed as { error: string }).error };
+            return {error: (parsed as { error: string }).error};
         }
 
         if (
@@ -88,14 +88,14 @@ async function safeJson(res: Response): Promise<PaymentsApiResponse> {
             "id" in (parsed as { payment: { id?: unknown } }).payment &&
             typeof (parsed as { payment: { id: unknown } }).payment.id === "string"
         ) {
-            return { payment: { id: (parsed as { payment: { id: string } }).payment.id } };
+            return {payment: {id: (parsed as { payment: { id: string } }).payment.id}};
         }
 
-        return { error: "Unexpected response from payment server." };
+        return {error: "Unexpected response from payment server."};
     } catch {
         // HTML or other non-json (fixes Unexpected token '<')
         const snippet = text.slice(0, 200);
-        return { error: `Non-JSON response from server: ${snippet}` };
+        return {error: `Non-JSON response from server: ${snippet}`};
     }
 }
 
@@ -110,11 +110,11 @@ function loadSquareScript(): Promise<void> {
                 resolve();
                 return;
             }
-            existing.addEventListener("load", () => resolve(), { once: true });
+            existing.addEventListener("load", () => resolve(), {once: true});
             existing.addEventListener(
                 "error",
                 () => reject(new Error("Failed to load Square SDK")),
-                { once: true }
+                {once: true}
             );
             return;
         }
@@ -136,6 +136,8 @@ function loadSquareScript(): Promise<void> {
 
 export default function SquareCard({
                                        amountCents,
+                                       lines,
+                                       tipCents,
                                        customer,
                                        onPaidAction,
                                    }: Props) {
@@ -235,7 +237,7 @@ export default function SquareCard({
 
             const res = await fetch("/api/payments", {
                 method: "POST",
-                headers: { "content-type": "application/json" },
+                headers: {"content-type": "application/json"},
                 body: JSON.stringify({
                     sourceId: tokenizeResult.token,
                     lines,

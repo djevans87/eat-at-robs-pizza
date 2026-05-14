@@ -15,29 +15,27 @@ const STORAGE_KEY = "robspizza-cart";
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
-function loadInitialCartLines(): CartLine[] {
-    // ✅ must guard because Next.js can render on server too
-    if (typeof window === "undefined") return [];
-
-    try {
-        const saved = window.localStorage.getItem(STORAGE_KEY);
-        if (!saved) return [];
-        const parsed = JSON.parse(saved) as CartState;
-
-        // basic shape safety
-        if (!parsed || !Array.isArray(parsed.lines)) return [];
-        return parsed.lines;
-    } catch (err) {
-        console.error("Failed to load cart:", err);
-        return [];
-    }
-}
-
 export function CartProvider({ children }: { children: ReactNode }) {
-    // ✅ load once, no setState-in-effect needed
-    const [lines, setLines] = useState<CartLine[]>(loadInitialCartLines);
+    const [lines, setLines] = useState<CartLine[]>([]);
 
-    // --- Save to localStorage whenever cart changes ---
+    // Load cart from localStorage after hydration
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            try {
+                const saved = window.localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved) as CartState;
+                    if (parsed && Array.isArray(parsed.lines)) {
+                        setLines(parsed.lines); // eslint-disable-line react-hooks/set-state-in-effect
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to load cart:", err);
+            }
+        }
+    }, []);
+
+    // Save to localStorage whenever cart changes
     useEffect(() => {
         try {
             const state: CartState = { lines };
