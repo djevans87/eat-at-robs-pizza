@@ -9,11 +9,7 @@ import {
     type ReactNode,
 } from "react";
 import type { MenuItem } from "@/lib/menu";
-import type {
-    CartLine,
-    CartState,
-    CartContextValue,
-} from "@/lib/cart-types";
+import type { CartLine, CartState, CartContextValue } from "@/lib/cart-types";
 
 const STORAGE_KEY = "robspizza-cart";
 
@@ -22,30 +18,33 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 export function CartProvider({ children }: { children: ReactNode }) {
     const [lines, setLines] = useState<CartLine[]>([]);
 
-    // --- Load from localStorage on first mount ---
+    // Load cart from localStorage after hydration
     useEffect(() => {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                const parsed: CartState = JSON.parse(saved);
-                setLines(parsed.lines);
+        if (typeof window !== "undefined") {
+            try {
+                const saved = window.localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved) as CartState;
+                    if (parsed && Array.isArray(parsed.lines)) {
+                        setLines(parsed.lines); // eslint-disable-line react-hooks/set-state-in-effect
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to load cart:", err);
             }
-        } catch (err) {
-            console.error("Failed to load cart:", err);
         }
     }, []);
 
-    // --- Save to localStorage whenever cart changes ---
+    // Save to localStorage whenever cart changes
     useEffect(() => {
         try {
             const state: CartState = { lines };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
             console.error("Failed to save cart:", err);
         }
     }, [lines]);
 
-    // --- Add item ---
     const addItem = (item: MenuItem, quantity: number = 1) => {
         setLines((prev) => {
             const existing = prev.find((line) => line.id === item.id);
@@ -76,12 +75,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     const setQuantity = (id: string, quantity: number) => {
         setLines((prev) => {
-            if (quantity <= 0) {
-                return prev.filter((line) => line.id !== id);
-            }
-            return prev.map((line) =>
-                line.id === id ? { ...line, quantity } : line
-            );
+            if (quantity <= 0) return prev.filter((line) => line.id !== id);
+            return prev.map((line) => (line.id === id ? { ...line, quantity } : line));
         });
     };
 
@@ -95,17 +90,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         clear,
     };
 
-    return (
-        <CartContext.Provider value={value}>
-            {children}
-        </CartContext.Provider>
-    );
+    return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
 export function useCart() {
     const ctx = useContext(CartContext);
-    if (!ctx) {
-        throw new Error("useCart must be used within a CartProvider");
-    }
+    if (!ctx) throw new Error("useCart must be used within a CartProvider");
     return ctx;
 }

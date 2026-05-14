@@ -9,8 +9,7 @@ export const metadata = {
 
 export default function ContactPage() {
     return (
-        <main className="min-h-screen bg-[var(--background)]">
             <ContactSection />
-        </main>
+
     );
 }

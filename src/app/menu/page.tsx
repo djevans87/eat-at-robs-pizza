@@ -4,7 +4,7 @@ import SpecialtyGrid from "@/components/SpecialtyGrid";
 import MenuSectionList from "@/components/MenuSectionList";
 import { groupMenuByCategory } from "@/lib/menu-utils";
 
-// Keep your existing section order
+// Keep your existing section payment
 const SECTION_ORDER: {
     key: keyof ReturnType<typeof groupMenuByCategory>;
     id: string;
