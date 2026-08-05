@@ -60,7 +60,7 @@ export default function PaymentPage() {
         return Math.round(fee * 100) / 100;
     }, [lines.length, subtotal, tax]);
 
-    const tip = useMemo(() => {
+    const tipCents = useMemo(() => {
         if (lines.length === 0) return 0;
         if (tipMode === "none") return 0;
 
@@ -74,8 +74,8 @@ export default function PaymentPage() {
     }, [lines.length, subtotal, tipMode, tipPct, tipCustom]);
 
     const total = useMemo(
-        () => subtotal + tax + processingFee + tip,
-        [subtotal, tax, processingFee, tip]
+        () => subtotal + tax + processingFee + tipCents,
+        [subtotal, tax, processingFee, tipCents]
     );
 
     // --- validations ---
@@ -314,7 +314,7 @@ export default function PaymentPage() {
                         </div>
                         <div className="flex justify-between">
                             <span className="text-[var(--muted)]">Tip</span>
-                            <span>{formatMoney(tip)}</span>
+                            <span>{formatMoney(tipCents)}</span>
                         </div>
                         <div className="flex justify-between font-semibold text-lg">
                             <span>Total</span>
@@ -334,15 +334,14 @@ export default function PaymentPage() {
                     ) : (
                         <>
                             <SquareCard
-                                lines={lines.map((l) => ({ id: l.id, quantity: l.quantity }))}
+                                lines={lines.map((l) => ({id: l.id, quantity: l.quantity}))}
                                 tipCents={tipCents}
                                 customer={customer}
                                 emailReceipt={emailReceipt}
                                 onPaidAction={(paymentId) => {
                                     clear();
                                     alert(`Payment complete! Order ID: ${paymentId}`);
-                                }}
-                            />
+                                }} amountCents={0}                            />
 
 
                             {!canPay && (
